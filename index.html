@@ -1,34 +1,9 @@
-<!doctype html>
-<html lang="fr"><head><meta charset="utf-8"><title>Notty — Chargement</title>
-<style>html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#010101}iframe{position:fixed;left:0;top:0;width:100%;height:100%;border:0}</style>
-</head><body>
-<iframe id="f"></iframe>
-<script>
-// Page de chargement Notty : une des 5 variantes au hasard, alimentée par les rappels JS du chargement de Garry's Mod.
-var q=new URLSearchParams(location.search), f=document.getElementById('f');
-var n=parseInt(q.get('v'))||(1+Math.floor(Math.random()*5)); f.src='v'+Math.min(5,Math.max(1,n))+'.html';
-var S={total:0,needed:0,status:'',pct:0,max:parseInt(q.get('max'))||0,pl:parseInt(q.get('pl'))||0,qp:parseInt(q.get('qp'))||0,qt:parseInt(q.get('qt'))||0};
-var STEPS=['CONNEXION AU SERVEUR','TÉLÉCHARGEMENT DU CONTENU','CHARGEMENT DES TEXTURES','CHARGEMENT DE LA CARTE','PRÉPARATION DE TON PERSONNAGE'];
-function stage(){ var s=S.status.toLowerCase();
-  if(/lua|client info|sending|starting/.test(s)) return 4;
-  if(/map|world|parsing|loading/.test(s)) return 3;
-  if(/texture|material|precach/.test(s)) return 2;
-  if(/download|workshop|mount|addon/.test(s)||S.needed>0) return 1;
-  return 0; }
-function push(){
-  var st=stage(), base=[0,10,55,70,85][st], span=[10,45,15,15,14][st], frac=0;
-  if(st===1&&S.total>0) frac=Math.max(0,Math.min(1,(S.total-S.needed)/S.total));
-  else frac=Math.min(1,(Date.now()-(S.t0||(S.t0=Date.now())))/20000);
-  S.pct=Math.max(S.pct,Math.floor(base+span*frac));
-  var d={pct:Math.min(99,S.pct),step:STEPS[st],pl:S.max?(S.pl?(S.pl+' / '+S.max):(S.max+' places')):'—',queue:S.qp>0,qp:S.qp,qt:S.qt,
-    qw:S.qt?Math.round((1-(S.qp-1)/Math.max(1,S.qt))*100):0,qe:(function(){var t=S.qp*8;return t>=60?Math.ceil(t/60)+' min':t+' s';})()};
-  if(f.contentWindow) f.contentWindow.postMessage({nt:d},'*'); }
-addEventListener('message',function(e){ if(e.data&&e.data.ntReady) push(); });
-function GameDetails(servername,serverurl,mapname,maxplayers,steamid,gamemode){ S.max=parseInt(maxplayers)||S.max; push(); }
-function SetFilesTotal(t){ S.total=t; push(); }
-function SetFilesNeeded(n){ S.needed=n; push(); }
-function DownloadingFile(name){ S.status='downloading'; S.needed=Math.max(0,S.needed-0); push(); }
-function SetStatusChanged(s){ S.status=String(s||''); S.t0=Date.now(); push(); }
-setInterval(push,500);
-</script>
-</body></html>
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Notty - Chargement</title>
+<style>html,body{margin:0;background:#010101}</style></head>
+<body><script>
+// Une des 5 variantes au hasard (ou ?v=1..5), en gardant les paramètres envoyés par le serveur (pl, max).
+var m = /[?&]v=(\d)/.exec(window.location.search);
+var n = m ? Math.min(5, Math.max(1, parseInt(m[1], 10))) : (1 + Math.floor(Math.random() * 5));
+window.location.replace('v' + n + '.html' + window.location.search);
+</script></body></html>
